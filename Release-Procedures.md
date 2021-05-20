@@ -5,21 +5,21 @@ We assume you have a local clone of your fork of https://github.com/spacetelesco
 
 ```
 $ git remote -v
-origin	https://github.com/jdavies-st/jwst.git (fetch)
-origin	https://github.com/jdavies-st/jwst.git (push)
-upstream	https://github.com/spacetelescope/jwst.git (fetch)
-upstream	https://github.com/spacetelescope/jwst.git (push)
+origin	https://github.com/jdavies-st/stcal.git (fetch)
+origin	https://github.com/jdavies-st/stcal.git (push)
+upstream	https://github.com/spacetelescope/stcal.git (fetch)
+upstream	https://github.com/spacetelescope/stcal.git (push)
 ```
 
 ## Prepare master branch for release
 
-These steps should be undertaken on the master branch:
+These steps should be undertaken on the main branch:
 
 1. Update `CHANGES.rst` to have the correct release version and date.  Change "unreleased" next to the intended release to the current date in YYYY-MM-DD format.
 
 2. Update `README.md` to show the latest release version in the "Software vs DMS build version map" and be sure to update the date and CRDS_CONTEXT this release is being currently tested with.
 
-3. Create a PR against `upstream/master` and merge it.
+3. Create a PR against `upstream/main` and merge it.
 
 ## Prepare the release branch
 
@@ -27,11 +27,11 @@ If you're making a major or minor version release, then the release branch will 
 
 ### Option 1: Major or minor version release
 
-1. Update pointer to `master`:
+1. Update pointer to `main`:
 
        $ git fetch upstream
-       $ git checkout master
-       $ git pull upstream master
+       $ git checkout main
+       $ git pull upstream main
 
 2. Verify that the last commit in the log is as expected:
 
@@ -39,7 +39,7 @@ If you're making a major or minor version release, then the release branch will 
 
 3. Create a new release branch. The name of the release branch should share the major and minor version of your release version, but the patch version should be x. For example, when releasing `0.16.0`, name the branch `0.16.x`.
 
-       $ git checkout -b a.b.x upstream/master
+       $ git checkout -b a.b.x upstream/main
 
 4. Push the branch to the upstream remote.
 
@@ -56,10 +56,10 @@ If your patch release will include everything on master, the procedure is very s
        $ git checkout a.b.x
        $ git pull
 
-2. Pull all changes on `master` into the release branch:
+2. Pull all changes on `main` into the release branch:
 
        $ git fetch upstream
-       $ git pull upstream master
+       $ git pull upstream main
 
 3. Push updates to the upstream remote:
 
@@ -84,14 +84,14 @@ In the case of a patch release, the release branch will already exist.  So if yo
 
        $ git push upstream HEAD
 
-Github actions CI should notice the updated branch and run the tests which you can check [here](https://github.com/spacetelescope/jwst/actions). Wait until the build passes before proceeding.
+Github actions CI should notice the updated branch and run the tests which you can check [here](https://github.com/spacetelescope/stcal/actions). Wait until the build passes before proceeding.
 
 #### Cherry-picking tips
 
 
-A bug needs to be fixed in 0.16.0. It is also present on master.
+A bug needs to be fixed in 0.16.0. It is also present on main.
 
-Fix the bug on `master` through a PR.  Merge it and get the hash of the commit. As an example, let's say the commit hash is `f41120e`.
+Fix the bug on `main` through a PR.  Merge it and get the hash of the commit. As an example, let's say the commit hash is `f41120e`.
 
 Cherry pick all commits that need to be included in the patch release.
 

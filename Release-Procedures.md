@@ -1,7 +1,7 @@
 !!!!!!!!!  Copy and pasted from JWST.  Needs editing to be STCAL specific.   !!!!!!!!!
 
 
-We assume you have a local clone of your fork of https://github.com/spacetelescope/jwst and that `origin` points to your fork and `upstream` points the central repo.  I.e. the following (or ssh equivalents):
+We assume you have a local clone of your fork of https://github.com/spacetelescope/stcal and that `origin` points to your fork and `upstream` points the central repo.  I.e. the following (or ssh equivalents):
 
 ```
 $ git remote -v

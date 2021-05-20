@@ -1,1 +1,3 @@
-Welcome to the stcal wiki!
+
+## Maintainers
+* [[Release procedures]]

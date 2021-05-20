@@ -45,11 +45,11 @@ If you're making a major or minor version release, then the release branch will 
 
        $ git push -u upstream HEAD
 
-Github actions CI should notice the updated branch and run the tests which you can check [here](https://github.com/spacetelescope/jwst/actions). Wait until the build passes before proceeding.
+Github actions CI should notice the updated branch and run the tests which you can check [here](https://github.com/spacetelescope/stcal/actions). Wait until the build passes before proceeding.
 
-### Option 2: Patch release (including all of `master`)
+### Option 2: Patch release (including all of `main`)
 
-If your patch release will include everything on master, the procedure is very similar to a major/minor release, but the release branch will already exist. So if you need to deliver a `0.16.1` patch to `0.16.0`, then you will do your work in branch `0.16.x`.
+If your patch release will include everything on main, the procedure is very similar to a major/minor release, but the release branch will already exist. So if you need to deliver a `0.16.1` patch to `0.16.0`, then you will do your work in branch `0.16.x`.
 
 1. Checkout and freshen release branch (this assumes that your local branch is already tracking `upstream/a.b.x`):
 
@@ -67,7 +67,7 @@ If your patch release will include everything on master, the procedure is very s
 
 Github actions CI should notice the updated branch and run the tests which you can check [here](https://github.com/spacetelescope/jwst/actions). Wait until the build passes before proceeding.
 
-### Option 3: Patch release (requiring cherry-picking from `master`)
+### Option 3: Patch release (requiring cherry-picking from `main`)
 
 In the case of a patch release, the release branch will already exist.  So if you need to deliver a `0.16.1` patch to `0.16.0`, then you will do your work in branch `0.16.x`.
 
@@ -76,7 +76,7 @@ In the case of a patch release, the release branch will already exist.  So if yo
        $ git checkout a.b.x
        $ git pull
 
-2. Cherry-pick relevant commits from master that should be included in the patch release (including the new changelog commit):
+2. Cherry-pick relevant commits from main that should be included in the patch release (including the new changelog commit):
 
        $ git cherry-pick ...
 
@@ -117,7 +117,7 @@ This tells git to use the first parent.
 
 Use `git show` to verify what changes are going in the branch.
 
-Github actions CI should notice the updated branch and run the tests which you can check [here](https://github.com/spacetelescope/jwst/actions). Wait until the build passes before proceeding.
+Github actions CI should notice the updated branch and run the tests which you can check [here](https://github.com/spacetelescope/stcal/actions). Wait until the build passes before proceeding.
 
 ## Create the release tag locally
 
@@ -125,7 +125,7 @@ At this point, you should have the release branch checked out and ready to tag.
 
 1. Create an annotated tag with a name that matches your intended release and a useful message.  For our purposes, having the DMS Build number that this tag goes with is the current useful message:
 
-       $ git tag -a a.b.c -m "JWST DMS Build x.y"
+       $ git tag -a a.b.c -m "Tagged a.b.c from main"
 
 ## Publish to test.pypi.org
 
@@ -147,7 +147,7 @@ Before proceeding, you will need to `pip install twine build`.
        $ twine check --strict dist/*
        $ twine upload --repository testpypi dist/*
 
-4. Check that it looks good on [the test server](https://test.pypi.org/project/jwst/).  Make sure it installs without errors in a new virtual env:
+4. (Needs editing.  Current tests are run from JWST using STCAL as a dependency). Check that it looks good on [the test server](https://test.pypi.org/project/stcal/).  Make sure it installs without errors in a new virtual env:
 
        $ pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple jwst[test]
 
@@ -165,45 +165,19 @@ Before proceeding, you will need to `pip install twine build`.
 
        $ git push upstream a.b.c
 
-2. Go to https://github.com/spacetelescope/jwst/releases and draft a new release with the existing `a.b.c` tag used above.  Use a release title "JWST Build x.y rcN" where N is the current release candidate for DMS, and include the changelog.  We can always remove the "rcN" part from the title later if, say, rc3 turns out to be the final release.  When saved, this will kick off the Github action to deliver the package to Pypi officially.
+2. Go to https://github.com/spacetelescope/stcal/releases and draft a new release with the existing `a.b.c` tag used above.  Use a release title "Tagged a.b.c from main".  When saved, this will kick off the Github action to deliver the package to Pypi officially.
 
-3. Check that it was delivered to Pypi (https://pypi.org/project/jwst/).
+3. Check that it was delivered to Pypi (https://pypi.org/project/stcal/).
 
 ## Maintain the stable branch (if necessary)
 
-The `stable` branch points to the latest official release of `jwst`.  If the current release has become the latest, then the next step is to rewrite the stable branch to point our new tag.
+The `stable` branch points to the latest official release of `stcal`.  If the current release has become the latest, then the next step is to rewrite the stable branch to point our new tag.
 
 ```
 $ git checkout stable
 $ git reset --hard a.b.c
 $ git push upstream stable --force
 ```
-
-## Make the official release to DMS
-
-1. Run the [Jenkins JWSTDP release job](https://plwishmaster.stsci.edu:8081/job/Releases/job/JWSTDP/build)
-
-   This assumes that the build artifacts from the passing regression tests have been produced [here](https://bytesalad.stsci.edu/artifactory/jwst-pipeline-results/*stable*.txt)
-
-   Just put the tag `a.b.c` in the top box and hit the BUILD button.  Add yourself to the "notification_recipients" if you're not already there.  If there are any problems, contact Matt Rendina.
-
-   If the regression tests have not passed, you will have to trawl `jwcalibdev` and `boyle` (currently) to get the linux and MacOS build artifacts.  Current locations (which get wiped daily) are
-
-       jwcalibdev:/data1/jenkins/workspace/RT/JWST/clone/*stable*.txt
-       boyle:/users/iraf/build/boyle/workspace/RT/JWST/clone/*stable*.txt
-
-   And push these up to Artifactory at
-
-       https://bytesalad.stsci.edu/artifactory/jwst-pipeline-results/
-
-   And then run the Jenkins JWSTDP release job as above.
-
-   The release job will edit the requirements files so that `jwst` will have the specified tag (instead of the git hash from the regression tests run), and it will populate the [new release here](https://github.com/astroconda/astroconda-releases/tree/master/jwstdp).
-
-   And it will send out an email to "notificaiton_recipients" listed in the Jenkins JWSTDP release job.
-
-2. If this is the final release for a build, an announcement email should be sent that includes all of JWST DMS, INS, and Mission Office.   This email should include the link to the SDN documentation and installations for how to install the specific build. 
-
 
 ## Prepare master for further development
 
@@ -225,9 +199,9 @@ index e8771c7b..d7fac87e 100644
 ===================
 ```
 
-## Tag master for further development (if necessary)
+## Tag main for further development (if necessary)
 
-If we're not already working on a later release on master (i.e. if we had to cherry-pick from `master` onto our release branch), then we'll need to tag the HEAD of master with a development tag.  This allows the setuptools-scm plugin to identify code installed from master as the latest version.  I.e. this only really needs to be done if we've done a patch release on a release branch that has cherry-picked commits on it.
+If we're not already working on a later release on main (i.e. if we had to cherry-pick from `main` onto our release branch), then we'll need to tag the HEAD of master with a development tag.  This allows the setuptools-scm plugin to identify code installed from master as the latest version.  I.e. this only really needs to be done if we've done a patch release on a release branch that has cherry-picked commits on it.
 
 ```
 $ git fetch upstream
@@ -236,23 +210,3 @@ $ git tag -a a.b.d.dev -m "Tagging a.b.d.dev"
 $ git push upstream a.b.d.dev
 ```
 
-## Update artifactory regression test data
-
-Go to the [Artifactory web interface](https://bytesalad.stsci.edu/ui/repos/tree/General/jwst-pipeline) and copy the _passing_ test input and truth data from
-
-     jwst-pipeline/dev
-
-to a new directory named the same as the release tag
-
-     jwst-pipeline/a.b.c
-
-[[images/bytesalad_copy_dev.png]]
-
-[[images/bytesalad_copy_dev2.png]]
-
-## CRDS-related Updates
-
-CRDS maintains a reference file, CALVER, and metadata that are tied to JWST software releases. Review the two substeps that are part of the [CRDS S/W Release Process](https://innerspace.stsci.edu/pages/viewpage.action?pageId=186183604). If either require updates due to a JWST release, file a CCD issue to update CRDS as needed.  The two subseps are:
-
-- [Update SYSTEM CALVER reference file / AUI web service](https://innerspace.stsci.edu/pages/viewpage.action?pageId=155585055)
-- [Update SYSTEM CRDSCFG CRDS repro metadata](https://innerspace.stsci.edu/display/CRDS/Updating+the+SYSTEM+CRDSCFG+repro+metadata)

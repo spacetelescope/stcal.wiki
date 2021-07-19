@@ -122,7 +122,7 @@ At this point, you should have the release branch checked out and ready to tag.
 
        $ git tag -a a.b.c -m "Tagged a.b.c from main"
 
-## Publish to test.pypi.org
+## Publish to test.pypi.org (not currently doing)
 
 Before proceeding, you will need to `pip install twine build`.
 
@@ -148,7 +148,7 @@ Before proceeding, you will need to `pip install twine build`.
 
 5. Run the tests on the installed package.
 
-       $ pytest --pyargs stcal
+       $ pytest tests
 
 6. If the package looks good on test.pypi.org and installs OK and the tests pass, then proceed.
 

@@ -152,6 +152,8 @@ Before proceeding, you will need to `pip install twine build`.
        $ pytest --pyargs jwst
        $ pytest --pyargs romancal
 
+   Or if not the above, some other way to verify that tests pass on the installed version.
+
 6. If the package looks good on test.pypi.org and installs OK and the tests pass, then proceed.
 
 ## Make the release official on Github and Pypi

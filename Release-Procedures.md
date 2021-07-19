@@ -1,6 +1,3 @@
-!!!!!!!!!  Copy and pasted from JWST.  Needs editing to be STCAL specific.   !!!!!!!!!
-
-
 We assume you have a local clone of your fork of https://github.com/spacetelescope/stcal and that `origin` points to your fork and `upstream` points the central repo.  I.e. the following (or ssh equivalents):
 
 ```
@@ -21,7 +18,7 @@ These steps should be undertaken on the main branch:
 
 ## Prepare the release branch
 
-If you're making a major or minor version release, then the release branch will not yet exist. If you're releasing a patch version, then a release branch will already exist and patch may include everything on `master` or need cherry-picking. Following *one of* the next 3 options accordingly. _The following steps assume that the `spacetelescope/jwst` remote is named `upstream`, just as above._
+If you're making a major or minor version release, then the release branch will not yet exist. If you're releasing a patch version, then a release branch will already exist and patch may include everything on `master` or need cherry-picking. Following *one of* the next 3 options accordingly. _The following steps assume that the `spacetelescope/stcal` remote is named `upstream`, just as above._
 
 ### Option 1: Major or minor version release
 
@@ -63,7 +60,7 @@ If your patch release will include everything on main, the procedure is very sim
 
        $ git push upstream HEAD
 
-Github actions CI should notice the updated branch and run the tests which you can check [here](https://github.com/spacetelescope/jwst/actions). Wait until the build passes before proceeding.
+Github actions CI should notice the updated branch and run the tests which you can check [here](https://github.com/spacetelescope/stcal/actions). Wait until the build passes before proceeding.
 
 ### Option 3: Patch release (requiring cherry-picking from `main`)
 
@@ -147,13 +144,11 @@ Before proceeding, you will need to `pip install twine build`.
 
 4. (Needs editing.  Current tests are run from JWST using STCAL as a dependency). Check that it looks good on [the test server](https://test.pypi.org/project/stcal/).  Make sure it installs without errors in a new virtual env:
 
-       $ pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple jwst[test]
+       $ pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple stcal[test]
 
-5. Run the tests on the installed package.  Change to a directory that does not contain the `jwst` source and confirm that tests pass on the installed package.
+5. Run the tests on the installed package.
 
-       $ pushd /
-       $ pytest --pyargs jwst
-       $ popd
+       $ pytest --pyargs stcal
 
 6. If the package looks good on test.pypi.org and installs OK and the tests pass, then proceed.
 

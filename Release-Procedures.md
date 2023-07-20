@@ -21,7 +21,7 @@ If you're making a major or minor version release, then the release branch will 
 
 ```shell
 git fetch --all --tags
-git checkout upstream/master
+git checkout -t upstream/master
 ```
 
 2. Inspect the log to ensure that no commits have snuck in since your changelog updates:
@@ -30,10 +30,10 @@ git checkout upstream/master
 git log
 ```
 
-3.  Create a new release branch. The name of the release branch should share the major and minor version of your release version, but the patch version should be `x`. For example, when releasing `1.8.0`, name the branch `1.8.x`.
+3.  Create a new release branch. The name of the release branch should share the major and minor version of your release version, but the patch version should be `x`. For example, when releasing `1.8.0`, name the branch `release/1.8.x`.
 
 ```shell
-git checkout -b a.b.x
+git checkout -b release/a.b.x
 ```
 
 4. Push the branch to the upstream remote:
@@ -48,10 +48,10 @@ git push -u upstream HEAD
 
 In the case of a patch release, the release branch will already exist.
 
-1. Checkout and freshen release branch (this assumes that your local branch is already tracking `upstream/a.b.x`):
+1. Checkout and freshen release branch (this assumes that your local branch is already tracking `upstream/release/a.b.x`):
 
 ```shell
-git checkout a.b.x
+git checkout release/a.b.x
 git pull
 ```
 
@@ -86,7 +86,7 @@ At this point, you should have the release branch checked out and ready to tag.
 1. Create an annotated tag with a name that matches your intended release:
 
 ```shell
-git tag -a a.b.c -m "Tagging a.b.c release on a.b.x release branch"
+git tag -a a.b.c -m "a.b.c on release/a.b.x"
 ```
 
 2. Push the new tag to the upstream remote:

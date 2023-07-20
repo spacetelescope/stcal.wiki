@@ -77,6 +77,7 @@ https://github.com/spacetelescope/stcal/actions/workflows/ci.yml
 Once the release branch is situated, it's a good idea to confirm that our release candidate doesn't break the following test suites:
 
 - [`jwst` regression tests](https://plwishmaster.stsci.edu:8081/blue/organizations/jenkins/RT%2FJWST/activity) (add a PEP508 string to the `pip` dependencies input field that points to the release commit, e.g. `git+https://github.com/spacetelescope/stcal.git@fbd97cc`)
+- [`romancal` regression tests](https://plwishmaster.stsci.edu:8081/blue/organizations/jenkins/RT%2Fromancal/activity) (add a PEP508 string to the `pip` dependencies input field that points to the release commit, e.g. `git+https://github.com/spacetelescope/roman_datamodels.git@fbd97cc`)
 
 # 5. Tag the desired release commit with the release version
 

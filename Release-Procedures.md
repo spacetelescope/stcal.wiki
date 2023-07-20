@@ -1,209 +1,129 @@
-We assume you have a local clone of your fork of https://github.com/spacetelescope/stcal and that `origin` points to your fork and `upstream` points the central repo.  I.e. the following (or ssh equivalents):
-
-```
-$ git remote -v
-origin	https://github.com/jdavies-st/stcal.git (fetch)
-origin	https://github.com/jdavies-st/stcal.git (push)
-upstream	https://github.com/spacetelescope/stcal.git (fetch)
-upstream	https://github.com/spacetelescope/stcal.git (push)
+This guide assumes that you have cloned `stcal`, and added a remote named `upstream` pointing to the central repository:
+```shell
+git remote add upstream https://github.com/spacetelescope/stcal.git
 ```
 
-## Prepare master branch for release
+# 1. Update metadata in the `main` / `master` branch
 
-These steps should be undertaken on the main branch:
+These steps should be undertaken on the `main` / `master` branch:
 
-1. Update `CHANGES.rst` to have the correct release version and date.  Change "unreleased" next to the intended release to the current date in YYYY-MM-DD format.
+1. Edit the change log `CHANGES.rst`; in the entry corresponding to your intended release (`a.b.c (unreleased)`), change `unreleased` to the current date in `YYYY-MM-DD` format. Also add a new change log entry above, with the format `a.b.d (unreleased)`.
 
-2. Create a PR against `upstream/main` and merge it.
+2. Commit your changes and push to `main` / `master` on `spacetelescope/stcal`.
 
-## Prepare the release branch
+# 2. Create or update the release branch
 
-If you're making a major or minor version release, then the release branch will not yet exist. If you're releasing a patch version, then a release branch will already exist and patch may include everything on `master` or need cherry-picking. Following *one of* the next 3 options accordingly. _The following steps assume that the `spacetelescope/stcal` remote is named `upstream`, just as above._
+If you're making a major or minor version release, then the release branch will not yet exist. If you're releasing a patch version, then a release branch will already exist. Select one of the next two sections accordingly.
 
-### Option 1: Major or minor version release
+## New major / minor version
 
-1. Update pointer to `main`:
+1. Fetch and checkout the upstream `main` / `master`:
 
-       $ git fetch upstream
-       $ git checkout main
-       $ git pull upstream main
+```shell
+git fetch --all --tags
+git checkout upstream/master
+```
 
-2. Verify that the last commit in the log is as expected:
+2. Inspect the log to ensure that no commits have snuck in since your changelog updates:
 
-       $ git log
+```shell
+git log
+```
 
-3. Create a new release branch. The name of the release branch should share the major and minor version of your release version, but the patch version should be x. For example, when releasing `0.16.0`, name the branch `0.16.x`.
+3.  Create a new release branch. The name of the release branch should share the major and minor version of your release version, but the patch version should be `x`. For example, when releasing `1.8.0`, name the branch `1.8.x`.
 
-       $ git checkout -b a.b.x upstream/main
+```shell
+git checkout -b a.b.x
+```
 
-4. Push the branch to the upstream remote.
+4. Push the branch to the upstream remote:
 
-       $ git push -u upstream HEAD
+```shell
+git push -u upstream HEAD
+```
 
-Github actions CI should notice the updated branch and run the tests which you can check [here](https://github.com/spacetelescope/stcal/actions). Wait until the build passes before proceeding.
+5. GitHub actions should notice the new branch and run the tests. Wait until the job completes before proceeding.
 
-### Option 2: Patch release (including all of `main`)
+## Patch release of an existing major / minor version
 
-If your patch release will include everything on main, the procedure is very similar to a major/minor release, but the release branch will already exist. So if you need to deliver a `0.16.1` patch to `0.16.0`, then you will do your work in branch `0.16.x`.
+In the case of a patch release, the release branch will already exist.
 
 1. Checkout and freshen release branch (this assumes that your local branch is already tracking `upstream/a.b.x`):
 
-       $ git checkout a.b.x
-       $ git pull
+```shell
+git checkout a.b.x
+git pull
+```
 
-2. Pull all changes on `main` into the release branch:
+2. Cherry-pick relevant commits from `main` / `master` that should be included in the patch release (including the new changelog commit):
 
-       $ git fetch upstream
-       $ git pull upstream main
+```shell
+git cherry-pick ...
+```
 
 3. Push updates to the upstream remote:
 
-       $ git push upstream HEAD
-
-Github actions CI should notice the updated branch and run the tests which you can check [here](https://github.com/spacetelescope/stcal/actions). Wait until the build passes before proceeding.
-
-### Option 3: Patch release (requiring cherry-picking from `main`)
-
-In the case of a patch release, the release branch will already exist.  So if you need to deliver a `0.16.1` patch to `0.16.0`, then you will do your work in branch `0.16.x`.
-
-1. Checkout and freshen release branch (this assumes that your local branch is already tracking `upstream/a.b.x`):
-
-       $ git checkout a.b.x
-       $ git pull
-
-2. Cherry-pick relevant commits from main that should be included in the patch release (including the new changelog commit):
-
-       $ git cherry-pick ...
-
-3. Push updates to the upstream remote:
-
-       $ git push upstream HEAD
-
-Github actions CI should notice the updated branch and run the tests which you can check [here](https://github.com/spacetelescope/stcal/actions). Wait until the build passes before proceeding.
-
-#### Cherry-picking tips
-
-
-A bug needs to be fixed in 0.16.0. It is also present on main.
-
-Fix the bug on `main` through a PR.  Merge it and get the hash of the commit. As an example, let's say the commit hash is `f41120e`.
-
-Cherry pick all commits that need to be included in the patch release.
-
-    $ git cherry-pick -x f41120e
-
-If there are conflicts resolve them before you continue with other commits. In general start with the oldest commit so that conflicts are minimized.
-
-Sometimes a commit is a merge commit with more than one parent. The above command will fail with an error message:
-
-```
-error: Commit f41120e is a merge but no -m option was given.
-fatal: cherry-pick failed
-```
-This [discussion](https://stackoverflow.com/questions/12626754/git-cherry-pick-syntax-and-merge-branches) is helpful:
-
-In this case look at the parents and choose which one is the ancestor. The command then is
-
-```
-git cherry-pick -x -m 1 f41120e
+```shell
+git push upstream HEAD
 ```
 
-This tells git to use the first parent.
+# 3. Review the release branch's latest automated test run
 
-Use `git show` to verify what changes are going in the branch.
+The creation or update of the release branch should have triggered a CI job on GitHub actions. Find the latest build on the release branch in the `Actions` tab:
+https://github.com/spacetelescope/stcal/actions/workflows/ci.yml
 
-Github actions CI should notice the updated branch and run the tests which you can check [here](https://github.com/spacetelescope/stcal/actions). Wait until the build passes before proceeding.
+# 4. Run tests on downstream packages against the desired release commit
 
-## Create the release tag locally
+Once the release branch is situated, it's a good idea to confirm that our release candidate doesn't break the following test suites:
+
+- [`jwst` regression tests](https://plwishmaster.stsci.edu:8081/blue/organizations/jenkins/RT%2FJWST/activity) (add a PEP508 string to the `pip` dependencies input field that points to the release commit, e.g. `git+https://github.com/spacetelescope/stcal.git@fbd97cc`)
+
+# 5. Tag the desired release commit with the release version
 
 At this point, you should have the release branch checked out and ready to tag.
 
-1. Create an annotated tag with a name that matches your intended release and a useful message.  For our purposes, having the DMS Build number that this tag goes with is the current useful message:
+1. Create an annotated tag with a name that matches your intended release:
 
-       $ git tag -a a.b.c -m "Tagged a.b.c from main"
-
-## Publish to test.pypi.org (not currently doing)
-
-Before proceeding, you will need to `pip install twine build`.
-
-1. Checkout the release tag, clean the directory, and make sure umask and permissions are set correctly:
-
-       $ git checkout a.b.c
-       $ git clean -xdf
-       $ umask 0022
-       $ chmod -R a+Xr .
-
-2. Check the package setup and create the package sdist and wheel:
-
-       $ python -m build .
-
-3. Upload the package to PyPi's test server (you need an account and be added as maintainer):
-
-       $ twine check --strict dist/*
-       $ twine upload --repository testpypi dist/*
-
-4. (Needs editing.  Current tests are run from JWST using STCAL as a dependency). Check that it looks good on [the test server](https://test.pypi.org/project/stcal/).  Make sure it installs without errors in a new virtual env:
-
-       $ pip install -i https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple stcal[test]
-
-5. Run the tests on the installed package.
-
-       $ pytest tests
-       $ pytest --pyargs jwst
-       $ pytest --pyargs romancal
-
-   Or if not the above, some other way to verify that tests pass on the installed version.
-
-6. If the package looks good on test.pypi.org and installs OK and the tests pass, then proceed.
-
-## Make the release official on Github and Pypi
-
-1. If publishing to the PyPi test server above worked well, push the new tag to the upstream remote on Github:
-
-       $ git push upstream a.b.c
-
-2. Go to https://github.com/spacetelescope/stcal/releases and draft a new release with the existing `a.b.c` tag used above.  Use a release title "Tagged a.b.c from main".  When saved, this will kick off the Github action to deliver the package to Pypi officially.
-
-3. Check that it was delivered to Pypi (https://pypi.org/project/stcal/).
-
-## Maintain the stable branch (if necessary)
-
-The `stable` branch points to the latest official release of `stcal`.  If the current release has become the latest, then the next step is to rewrite the stable branch to point our new tag.
-
-```
-$ git checkout stable
-$ git reset --hard a.b.c
-$ git push upstream stable --force
+```shell
+git tag -a a.b.c -m "Tagging a.b.c release on a.b.x release branch"
 ```
 
-## Prepare master for further development
+2. Push the new tag to the upstream remote:
 
-Create and merge a PR to `master` updating `CHANGES.rst`, opening it up for new features and bugfixes.  The diff should look something like this
-
-```
-$ git diff
-diff --git a/CHANGES.rst b/CHANGES.rst
-index e8771c7b..d7fac87e 100644
---- a/CHANGES.rst
-+++ b/CHANGES.rst
-@@ -1,3 +1,8 @@
-+0.16.1 (unreleased)
-+===================
-+
-+
-+
-0.16.0 (2020-05-04)
-===================
+```shell
+git push upstream a.b.c
 ```
 
-## Tag main for further development (if necessary)
+# 6. Maintain the stable branch (if necessary)
 
-If we're not already working on a later release on main (i.e. if we had to cherry-pick from `main` onto our release branch), then we'll need to tag the HEAD of master with a development tag.  This allows the setuptools-scm plugin to identify code installed from master as the latest version.  I.e. this only really needs to be done if we've done a patch release on a release branch that has cherry-picked commits on it.
+The `stable` branch points to the latest official release of `stcal`. If the current release has become the latest, then the next step is to rewrite the stable branch to point our new tag.
 
+```shell
+git checkout stable
+git reset --hard a.b.c
+git push upstream stable --force
 ```
-$ git fetch upstream
-$ git checkout upstream/master
-$ git tag -a a.b.d.dev -m "Tagging a.b.d.dev"
-$ git push upstream a.b.d.dev
-```
 
+# 7. Make a GitHub release and publish the package to PyPI
+
+## Create a new GitHub release
+
+1. Visit the [`spacetelescope/stcal` repository's releases page](https://github.com/spacetelescope/stcal/releases).
+
+2. Click [Draft a new release](https://github.com/spacetelescope/stcal/releases/new).
+
+3. Select the existing tag that you just created and pushed, and title the release the same as the tag (i.e., `a.b.c`).
+
+5. Press the `Publish release` button.
+
+## Validate that the package did publish to PyPI
+
+Publishing the GitHub release should trigger [an automated workflow that should build the wheel and source distribution and publish the package to PyPI](https://github.com/spacetelescope/stcal/actions/workflows/publish-to-pypi.yml). 
+
+After this workflow completes, you can confirm that the new release appears on PyPI:
+https://pypi.org/project/stcal/#history
+
+Additionally, you can test installing the new version with `pip`:
+```shell
+pip install stcal==a.b.c
+```

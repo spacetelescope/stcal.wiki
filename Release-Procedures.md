@@ -125,3 +125,18 @@ Additionally, you can test installing the new version with `pip`:
 ```shell
 pip install stcal==a.b.c
 ```
+
+# 6. Prepare `main` / `master` for further development
+
+1. Make sure `CHANGES.rst` has a section for the next release.
+
+2. Tag `main` / `master` for further development (if necessary)
+
+   If the release branch has diverged from `main` / `master`, you will need to tag the `HEAD` of `main` / `master` with a development tag. This allows the `setuptools-scm` plugin to show the correct version for a locally installation. For example, if we just released version `1.2.1`, the development tag would be `1.2.2.dev`.
+
+   ```
+   git fetch upstream
+   git checkout upstream/master
+   git tag -a a.b.d.dev -m "development tag after divergence"
+   git push upstream a.b.d.dev
+   ```

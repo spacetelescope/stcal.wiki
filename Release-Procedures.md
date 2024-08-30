@@ -7,7 +7,7 @@ git remote add upstream https://github.com/spacetelescope/stcal.git
 
 These steps should be undertaken on the `main` / `master` branch:
 
-1. Run `towncrier build` to build the next changelog entry in `CHANGEST.rst` from fragments in the `changes/` directory.
+1. Run `towncrier build` to build the next changelog entry in `CHANGES.rst` from fragments in the `changes/` directory.
 
 2. Commit your changes and push to `main` / `master` on `spacetelescope/stcal`.
 

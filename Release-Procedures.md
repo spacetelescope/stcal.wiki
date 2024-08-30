@@ -7,17 +7,7 @@ git remote add upstream https://github.com/spacetelescope/stcal.git
 
 These steps should be undertaken on the `main` / `master` branch:
 
-1. Edit the change log `CHANGES.rst`; in the entry corresponding to your intended release (`a.b.c (unreleased)`), change `unreleased` to the current date in `YYYY-MM-DD` format. Also add a new change log entry above, with the format `a.b.d (unreleased)`.
-   ```diff
-   +0.16.1 (unreleased)
-   +===================
-   +
-   +
-   +
-   -0.16.0 (unreleased)
-   +0.16.0 (2020-05-04)
-   ===================
-   ```
+1. Run `towncrier build` to build the next changelog entry in `CHANGEST.rst` from fragments in the `changes/` directory.
 
 2. Commit your changes and push to `main` / `master` on `spacetelescope/stcal`.
 

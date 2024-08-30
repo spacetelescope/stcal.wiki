@@ -3,13 +3,13 @@ This guide assumes that you have cloned `stcal`, and added a remote named `upstr
 git remote add upstream https://github.com/spacetelescope/stcal.git
 ```
 
-# 1. Update metadata in the `main` / `master` branch
+# 1. Update metadata in the `main` branch
 
-These steps should be undertaken on the `main` / `master` branch:
+These steps should be undertaken on the `main` branch:
 
 1. Run `towncrier build` to build the next changelog entry in `CHANGES.rst` from fragments in the `changes/` directory.
 
-2. Commit your changes and push to `main` / `master` on `spacetelescope/stcal`.
+2. Commit your changes and push to `main` on `spacetelescope/stcal`.
 
 # 2. Create or update the release branch
 
@@ -17,7 +17,7 @@ If you're making a major or minor version release, then the release branch will 
 
 ## New major / minor version
 
-1. Fetch and checkout the upstream `main` / `master`:
+1. Fetch and checkout the upstream `main`:
    ```shell
    git fetch --all --tags
    git checkout -t upstream/master
@@ -48,7 +48,7 @@ In the case of a patch release, the release branch will already exist.
    git pull
    ```
 
-2. Cherry-pick relevant commits from `main` / `master` that should be included in the patch release (including the new change log commit):
+2. Cherry-pick relevant commits from `main` that should be included in the patch release (including the new change log commit):
    ```shell
    git cherry-pick ...
    ```
@@ -116,13 +116,13 @@ Additionally, you can test installing the new version with `pip`:
 pip install stcal==a.b.c
 ```
 
-# 6. Prepare `main` / `master` for further development
+# 6. Prepare `main` for further development
 
 1. Make sure `CHANGES.rst` has a section for the next release.
 
-2. Tag `main` / `master` for further development (if necessary)
+2. Tag `main` for further development (if necessary)
 
-   If the release branch has diverged from `main` / `master`, you will need to tag the `HEAD` of `main` / `master` with a development tag. This allows the `setuptools-scm` plugin to show the correct version for a locally installation. For example, if we just released version `1.2.1`, the development tag would be `1.2.2.dev`.
+   If the release branch has diverged from `main`, you will need to tag the `HEAD` of `main` with a development tag. This allows the `setuptools-scm` plugin to show the correct version for a locally installation. For example, if we just released version `1.2.1`, the development tag would be `1.2.2.dev`.
 
    ```
    git fetch upstream

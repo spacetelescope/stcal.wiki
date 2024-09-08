@@ -7,7 +7,12 @@ git remote add upstream https://github.com/spacetelescope/stcal.git
 
 These steps should be undertaken on the `main` branch:
 
-1. Run `towncrier build` to build the next changelog entry in `CHANGES.rst` from fragments in the `changes/` directory.
+1. Run `towncrier build` with the desired release version, to build the next changelog entry in `CHANGES.rst` from fragments in the `changes/` directory.
+
+    ```shell
+    pip install towncrier
+    towncrier build --version 1.8.1
+    ```
 
 2. Commit your changes and push to `main` on `spacetelescope/stcal`.
 

@@ -123,9 +123,7 @@ pip install stcal==a.b.c
 
 # 6. Prepare `main` for further development
 
-1. Make sure `CHANGES.rst` has a section for the next release.
-
-2. Tag `main` for further development (if necessary)
+1. Tag `main` for further development (if necessary)
 
    If the release branch has diverged from `main`, you will need to tag the `HEAD` of `main` with a development tag. This allows the `setuptools-scm` plugin to show the correct version for a locally installation. For example, if we just released version `1.2.1`, the development tag would be `1.2.2.dev`.
 
